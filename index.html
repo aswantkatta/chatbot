@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NewGenAI — Autonomous Web Research & Intelligence</title>
+  <meta name="description" content="NewGenAI — Autonomous web research and intelligence engine with Obsidian Glassmorphism UI, RGB animations, live code execution canvas, deep reasoning, and live web source grounding.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Highlight.js Theme -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  
+  <!-- KaTeX CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+  
+  <!-- Main Styles -->
+  <link rel="stylesheet" href="/src/styles/index.css">
+  <link rel="stylesheet" href="/src/styles/glassmorphism.css">
+  <link rel="stylesheet" href="/src/styles/sidebar.css">
+  <link rel="stylesheet" href="/src/styles/chat.css">
+  <link rel="stylesheet" href="/src/styles/input.css">
+  <link rel="stylesheet" href="/src/styles/canvas.css">
+  <link rel="stylesheet" href="/src/styles/modal.css">
+</head>
+<body>
+  <!-- Ambient Cosmic Obsidian Background Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+  <div class="noise-overlay"></div>
+
+  <!-- App Wrapper -->
+  <div id="app" class="app-layout">
+    
+    <!-- Collapsible Obsidian Glass Sidebar -->
+    <aside id="sidebar" class="sidebar glass-panel">
+      <!-- Sidebar Header -->
+      <div class="sidebar-header">
+        <button id="sidebar-toggle-btn" class="icon-btn" title="Collapse sidebar (Ctrl+[)" aria-label="Toggle Sidebar">
+          <i data-lucide="panel-left-close"></i>
+        </button>
+        <div class="brand-badge">
+          <div class="gemini-sparkle-logo">
+            <span class="sparkle-star"></span>
+          </div>
+          <span class="brand-text gradient-text">NewGenAI</span>
+          <span class="pro-tag glass-pill">Pro</span>
+        </div>
+      </div>
+
+      <!-- New Chat Button -->
+      <div class="sidebar-new-chat-wrapper">
+        <button id="new-chat-btn" class="new-chat-btn glass-btn" title="New Chat (Ctrl+K)">
+          <i data-lucide="plus" class="btn-icon"></i>
+          <span class="btn-label">New research</span>
+          <span class="shortcut-chip">Ctrl K</span>
+        </button>
+      </div>
+
+      <!-- Search Chat History -->
+      <div class="sidebar-search-box">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="chat-search-input" placeholder="Search conversations..." aria-label="Search chats">
+      </div>
+
+      <!-- History List -->
+      <div class="sidebar-history-container custom-scrollbar">
+        <!-- Pinned Section -->
+        <div id="pinned-section" class="history-group hidden">
+          <div class="history-group-title">
+            <i data-lucide="pin" class="group-icon"></i>
+            <span>Pinned</span>
+          </div>
+          <ul id="pinned-chats-list" class="history-list"></ul>
+        </div>
+
+        <!-- Recent Section -->
+        <div class="history-group">
+          <div class="history-group-title">
+            <i data-lucide="clock" class="group-icon"></i>
+            <span>Recent</span>
+          </div>
+          <ul id="recent-chats-list" class="history-list">
+            <!-- Dynamic Chat Items -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <!-- Status Card -->
+        <div class="obsidian-status-card glass-card">
+          <div class="status-indicator-dot"></div>
+          <div class="status-info">
+            <span class="status-title">NewGenAI Web Core</span>
+            <span class="status-sub" id="engine-status-label">Global Web Grounding ON</span>
+          </div>
+          <i data-lucide="globe" class="status-sparkle"></i>
+        </div>
+
+        <!-- Utility Buttons -->
+        <div class="sidebar-footer-actions">
+          <button id="open-shortcuts-btn" class="footer-btn icon-btn" title="Keyboard Shortcuts (Ctrl+/)">
+            <i data-lucide="command"></i>
+            <span class="footer-btn-label">Shortcuts</span>
+          </button>
+          <button id="open-settings-btn" class="footer-btn icon-btn" title="Settings & API Key">
+            <i data-lucide="settings"></i>
+            <span class="footer-btn-label">Settings</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main id="main-content" class="main-content">
+      
+      <!-- Top Navigation Bar -->
+      <header class="topbar glass-nav">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" title="Open Sidebar">
+            <i data-lucide="menu"></i>
+          </button>
+
+          <!-- Model Switcher Dropdown -->
+          <div class="model-dropdown-wrapper" id="model-dropdown-container">
+            <button id="model-selector-btn" class="model-selector-btn glass-pill" aria-expanded="false">
+              <span class="gemini-mini-sparkle">✦</span>
+              <span id="current-model-name" class="model-name">NewGenAI Web Research</span>
+              <span class="model-badge-tag" id="current-model-tag">Live</span>
+              <i data-lucide="chevron-down" class="dropdown-arrow"></i>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div id="model-dropdown-menu" class="glass-dropdown hidden">
+              <div class="dropdown-header">Select Intelligence Engine</div>
+              
+              <div class="model-option active" data-model="newgen-flash">
+                <div class="model-opt-icon">🌐</div>
+                <div class="model-opt-info">
+                  <div class="model-opt-title">
+                    <span>NewGenAI Web Research</span>
+                    <span class="opt-badge">Default</span>
+                  </div>
+                  <div class="model-opt-desc">Performs real-time web scans across global sources to synthesize solutions.</div>
+                </div>
+                <i data-lucide="check" class="opt-check"></i>
+              </div>
+
+              <div class="model-option" data-model="newgen-pro">
+                <div class="model-opt-icon">✨</div>
+                <div class="model-opt-info">
+                  <div class="model-opt-title">
+                    <span>NewGenAI Deep Pro</span>
+                    <span class="opt-badge pro">Pro</span>
+                  </div>
+                  <div class="model-opt-desc">Deep web crawling, multi-source citations, and code synthesis.</div>
+                </div>
+                <i data-lucide="check" class="opt-check"></i>
+              </div>
+
+              <div class="model-option" data-model="newgen-thinking">
+                <div class="model-opt-icon">🧠</div>
+                <div class="model-opt-info">
+                  <div class="model-opt-title">
+                    <span>NewGenAI Deep Think</span>
+                    <span class="opt-badge thinking">Thinking</span>
+                  </div>
+                  <div class="model-opt-desc">Visible multi-step web search reasoning & source verification logic stream.</div>
+                </div>
+                <i data-lucide="check" class="opt-check"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Topbar Right Utilities -->
+        <div class="topbar-right">
+          <!-- Canvas Split Pane Toggle -->
+          <button id="toggle-canvas-btn" class="topbar-btn glass-pill" title="Toggle Live Code Canvas Sandbox">
+            <i data-lucide="code-xml"></i>
+            <span class="btn-text hide-on-mobile">Canvas</span>
+          </button>
+
+          <!-- Audio Sound FX Toggle -->
+          <button id="toggle-sound-btn" class="icon-btn glass-icon-btn" title="Toggle Sound FX">
+            <i data-lucide="volume-2" id="sound-icon"></i>
+          </button>
+
+          <!-- Export Chat -->
+          <button id="export-chat-btn" class="icon-btn glass-icon-btn" title="Export / Share Conversation">
+            <i data-lucide="share-2"></i>
+          </button>
+
+          <!-- Clear Chat -->
+          <button id="clear-chat-btn" class="icon-btn glass-icon-btn" title="Clear Current Chat">
+            <i data-lucide="trash-2"></i>
+          </button>
+
+          <!-- User Avatar -->
+          <div class="user-avatar-wrapper" id="profile-avatar-btn" title="User Profile">
+            <div class="user-avatar-glow"></div>
+            <div class="user-avatar">
+              <span id="user-avatar-initials">NG</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Center Workspace Viewport -->
+      <div class="chat-and-canvas-container">
+        
+        <!-- Chat Flow Area -->
+        <div id="chat-viewport" class="chat-viewport custom-scrollbar">
+          
+          <!-- Clean Plain Minimalist Welcome View (No Suggestions) -->
+          <section id="welcome-hero" class="welcome-hero plain-hero">
+            <div class="hero-content centered-hero">
+              <div class="hero-sparkle-halo">
+                <div class="halo-star">✦</div>
+              </div>
+              <h1 class="hero-greeting">
+                <span class="greeting-time" id="dynamic-greeting">Hello</span>, 
+                <span class="gradient-text hero-name">I am NewGenAI</span>
+              </h1>
+              <p class="hero-subtitle plain-subtitle">
+                Autonomous Web Research & Intelligence Engine. Ask any question, explore a topic, or describe a problem, and I will search the web to synthesize verified solutions.
+              </p>
+              
+              <!-- Web Grounding Badge -->
+              <div class="plain-web-badge glass-pill">
+                <i data-lucide="globe" class="badge-globe-icon"></i>
+                <span>Live Web Research Grounding Active</span>
+                <span class="pulse-dot"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Chat Messages Container -->
+          <div id="messages-container" class="messages-container hidden">
+            <!-- Messages rendered dynamically via JS -->
+          </div>
+
+          <!-- Bottom Anchor for Auto-Scroll -->
+          <div id="messages-bottom-anchor"></div>
+        </div>
+
+        <!-- Live Code Execution Canvas Panel (Split Screen) -->
+        <aside id="canvas-panel" class="canvas-panel glass-panel hidden">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <i data-lucide="terminal" class="canvas-icon"></i>
+              <span>Obsidian Code Canvas</span>
+              <span class="canvas-badge">Sandbox</span>
+            </div>
+            <div class="canvas-header-actions">
+              <button id="run-canvas-btn" class="glass-btn small" title="Run Code (Ctrl+Enter)">
+                <i data-lucide="play"></i> Run
+              </button>
+              <button id="refresh-canvas-btn" class="icon-btn small" title="Reset Sandbox">
+                <i data-lucide="rotate-cw"></i>
+              </button>
+              <button id="close-canvas-btn" class="icon-btn small" title="Close Canvas">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Tabs -->
+          <div class="canvas-tabs">
+            <button class="canvas-tab active" data-tab="preview">
+              <i data-lucide="eye"></i> Live Preview
+            </button>
+            <button class="canvas-tab" data-tab="html">
+              <i data-lucide="code"></i> HTML
+            </button>
+            <button class="canvas-tab" data-tab="css">
+              <i data-lucide="paint-bucket"></i> CSS
+            </button>
+            <button class="canvas-tab" data-tab="js">
+              <i data-lucide="file-code-2"></i> JS
+            </button>
+            <button class="canvas-tab" data-tab="console">
+              <i data-lucide="terminal"></i> Console (<span id="console-count">0</span>)
+            </button>
+          </div>
+
+          <!-- Canvas Body -->
+          <div class="canvas-body">
+            <!-- Preview Iframe -->
+            <div id="canvas-preview-pane" class="canvas-pane active">
+              <iframe id="canvas-sandbox-frame" sandbox="allow-scripts allow-modals" title="Code Sandbox"></iframe>
+            </div>
+
+            <!-- Code Editors -->
+            <div id="canvas-html-pane" class="canvas-pane">
+              <textarea id="canvas-html-editor" class="code-editor-textarea" spellcheck="false" placeholder="<!-- Paste or edit HTML here -->"></textarea>
+            </div>
+
+            <div id="canvas-css-pane" class="canvas-pane">
+              <textarea id="canvas-css-editor" class="code-editor-textarea" spellcheck="false" placeholder="/* Paste or edit CSS here */"></textarea>
+            </div>
+
+            <div id="canvas-js-pane" class="canvas-pane">
+              <textarea id="canvas-js-editor" class="code-editor-textarea" spellcheck="false" placeholder="// Paste or edit JavaScript here"></textarea>
+            </div>
+
+            <!-- Console Pane -->
+            <div id="canvas-console-pane" class="canvas-pane custom-scrollbar">
+              <div id="canvas-console-output" class="console-output">
+                <div class="console-line system">[System] Sandbox ready. Click 'Run' to execute code.</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- Bottom Floating Capsule Input Bar -->
+      <footer class="input-section">
+        <div class="input-capsule-wrapper">
+          
+          <!-- Attachment Preview Strip -->
+          <div id="attachment-preview-bar" class="attachment-preview-bar hidden">
+            <!-- Dynamic file/image thumbnail chips -->
+          </div>
+
+          <!-- Main Input Capsule -->
+          <div class="input-capsule glass-capsule" id="input-capsule-box">
+            
+            <!-- Capsule Left Tools -->
+            <div class="capsule-left-actions">
+              <!-- File Attachment Input -->
+              <input type="file" id="file-upload-input" multiple accept="image/*,.txt,.js,.py,.html,.css,.json,.md,.csv" class="hidden">
+              <button id="attach-file-btn" class="capsule-tool-btn icon-btn" title="Add Image or Code Attachment" aria-label="Upload files">
+                <i data-lucide="plus-circle"></i>
+              </button>
+
+              <!-- Web Search Toggle -->
+              <button id="web-search-toggle" class="capsule-pill-btn active" title="Web Search & Grounding Active">
+                <i data-lucide="globe"></i>
+                <span class="pill-label hide-on-mobile">Web Search</span>
+              </button>
+
+              <!-- Thinking Mode Toggle -->
+              <button id="deep-think-toggle" class="capsule-pill-btn active" title="Toggle Deep Reasoning">
+                <i data-lucide="brain"></i>
+                <span class="pill-label hide-on-mobile">Thinking</span>
+              </button>
+            </div>
+
+            <!-- Textarea -->
+            <div class="textarea-wrapper">
+              <textarea 
+                id="prompt-input" 
+                placeholder="Ask NewGenAI to research, write code, solve problems, or analyze anything..." 
+                rows="1" 
+                aria-label="Prompt Input"
+                maxlength="8000"
+              ></textarea>
+            </div>
+
+            <!-- Capsule Right Tools -->
+            <div class="capsule-right-actions">
+              <!-- Voice Recognition / STT -->
+              <button id="voice-input-btn" class="capsule-tool-btn icon-btn" title="Speech to Text" aria-label="Voice input">
+                <div class="mic-wave-ring"></div>
+                <i data-lucide="mic" id="mic-icon"></i>
+              </button>
+
+              <!-- Submit / Stop Button -->
+              <button id="send-prompt-btn" class="send-btn" title="Send Prompt (Enter)" aria-label="Send message" disabled>
+                <div class="send-btn-inner">
+                  <i data-lucide="arrow-up" id="send-icon" class="send-arrow-icon"></i>
+                  <i data-lucide="square" id="stop-icon" class="stop-icon hidden"></i>
+                </div>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Disclaimer -->
+          <div class="input-disclaimer">
+            <span>NewGenAI autonomously researches the web to synthesize solutions. Always verify important facts.</span>
+            <span class="separator">•</span>
+            <a href="#" id="view-api-notice-link">NewGenAI Global Core</a>
+          </div>
+
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog glass-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>NewGenAI Settings</span>
+        </div>
+        <button class="modal-close-btn icon-btn" data-close-modal="settings-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body custom-scrollbar">
+        <!-- API Configuration -->
+        <div class="setting-group">
+          <label class="setting-label">NewGenAI API Key</label>
+          <div class="setting-desc">
+            Provide your LLM / Gemini API key for live real-time cloud search and streaming. If omitted or offline, NewGenAI runs on its built-in Autonomous Research Engine.
+          </div>
+          <div class="api-key-input-wrapper">
+            <input type="password" id="api-key-input" placeholder="API key or token (Optional)..." class="glass-input">
+            <button id="toggle-key-visibility" class="icon-btn small" title="Show / Hide">
+              <i data-lucide="eye" id="eye-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Glassmorphism Customizer -->
+        <div class="setting-group">
+          <label class="setting-label">Glassmorphism Intensity & Blur</label>
+          <div class="setting-desc">Adjust the frosted glass blur radius and card transparency.</div>
+          <div class="slider-row">
+            <span>Subtle</span>
+            <input type="range" id="glass-blur-slider" min="8" max="32" value="20" class="glass-slider">
+            <span>Deep Frosted</span>
+          </div>
+        </div>
+
+        <!-- Audio Settings -->
+        <div class="setting-group">
+          <label class="setting-label">Audio & Haptic Feedback</label>
+          <div class="toggle-row">
+            <span>Synthesizer Sound Effects (Web Audio API)</span>
+            <label class="switch">
+              <input type="checkbox" id="sound-effects-toggle" checked>
+              <span class="slider round"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <span>Auto-Read Responses (TTS)</span>
+            <label class="switch">
+              <input type="checkbox" id="auto-tts-toggle">
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Persona / System Prompt -->
+        <div class="setting-group">
+          <label class="setting-label">Custom System Instructions</label>
+          <textarea id="system-prompt-input" class="glass-input" rows="3" placeholder="e.g., You are NewGenAI, an autonomous web research assistant providing verified, accurate, and deeply referenced solutions..."></textarea>
+        </div>
+
+        <!-- Data Management -->
+        <div class="setting-group danger-zone">
+          <label class="setting-label">Data & Cache</label>
+          <div class="button-row">
+            <button id="export-all-data-btn" class="glass-btn small">
+              <i data-lucide="download"></i> Export All Chats (JSON)
+            </button>
+            <button id="clear-all-data-btn" class="glass-btn danger small">
+              <i data-lucide="trash"></i> Clear All History
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="glass-btn" data-close-modal="settings-modal">Cancel</button>
+        <button id="save-settings-btn" class="glass-btn primary">Save Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Conversation Modal -->
+  <div id="export-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog glass-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="share-2"></i>
+          <span>Export Conversation</span>
+        </div>
+        <button class="modal-close-btn icon-btn" data-close-modal="export-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="export-options-grid">
+          <button class="export-card glass-card" id="export-markdown-btn">
+            <i data-lucide="file-text" class="export-icon"></i>
+            <h4>Markdown (.md)</h4>
+            <p>Export formatted with headers, web citations, code blocks, and math formulas.</p>
+          </button>
+          <button class="export-card glass-card" id="export-json-btn">
+            <i data-lucide="file-json" class="export-icon"></i>
+            <h4>JSON Data (.json)</h4>
+            <p>Full structured chat history with timestamps and research metadata.</p>
+          </button>
+          <button class="export-card glass-card" id="export-copy-clipboard-btn">
+            <i data-lucide="copy" class="export-icon"></i>
+            <h4>Copy to Clipboard</h4>
+            <p>Copy entire formatted discussion directly to clipboard.</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div id="shortcuts-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog glass-card small-modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="command"></i>
+          <span>Keyboard Shortcuts</span>
+        </div>
+        <button class="modal-close-btn icon-btn" data-close-modal="shortcuts-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcuts-table">
+          <div class="shortcut-row">
+            <span>New Chat</span>
+            <kbd>Ctrl</kbd> + <kbd>K</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span>Toggle Sidebar</span>
+            <kbd>Ctrl</kbd> + <kbd>[</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span>Toggle Live Canvas</span>
+            <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span>Send Message</span>
+            <kbd>Enter</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span>New Line in Input</span>
+            <kbd>Shift</kbd> + <kbd>Enter</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span>Focus Prompt Bar</span>
+            <kbd>/</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span>Close Modal / Canvas</span>
+            <kbd>Escape</kbd>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Audio Player Elements for TTS if needed -->
+  <audio id="tts-audio-element" class="hidden"></audio>
+
+  <!-- Application Entry Point -->
+  <script type="module" src="/src/js/main.js"></script>
+</body>
+</html>
